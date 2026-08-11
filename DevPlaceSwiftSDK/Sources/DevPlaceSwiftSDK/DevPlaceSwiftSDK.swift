@@ -463,6 +463,29 @@ public extension DevPlaceRequest {
         return response.decoded
     }
 
+    // MARK: - Reports
+
+    /// Fetches the list of report reasons the moderation system accepts. Public, no auth required.
+    func getReportReasons() async throws -> [ReportReason] {
+        let config = makeConfig(.get, path: "reports/reasons")
+        let response: ReportReason.ListCodingData = try await request.requestJson(config: config, apiError: ApiError.self)
+        return response.reasons.map(\.decoded)
+    }
+
+    /// Files a report against a target.
+    ///
+    /// A user cannot report their own content. Submitting a second report on the same target
+    /// updates the existing open report rather than creating a duplicate.
+    func report(targetType: TargetType, targetId: String, reason: String, detail: String?, token: AuthToken) async throws {
+        struct Body: Encodable {
+            let reason: String
+            let detail: String?
+        }
+        let config = makeConfig(.post, path: "reports/\(targetType)/\(targetId)", contentType: .jsonBody, token: token)
+        let body = Body(reason: reason, detail: detail)
+        try await request.requestJson(config: config, json: body, apiError: ApiError.self)
+    }
+
     // MARK: - Messaging
 
     func getMessages(withUid: String? = nil, search: String? = nil, token: AuthToken) async throws -> MessagesInbox {

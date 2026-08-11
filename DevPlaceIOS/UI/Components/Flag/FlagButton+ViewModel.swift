@@ -8,8 +8,16 @@ extension FlagButton {
         let targetId: String
         let api: DevPlaceApi
         
+        let detailCharacterLimit = DevPlaceConstants.maxReportDetailLength
+        
+        var reasons: [ReportReason] = []
+        var isLoadingReasons = false
+        var didFailToLoadReasons = false
+        var selectedReasonKey: String?
+        var detail = ""
+        var isSubmitting = false
+        var didReport = false
         var alertMessage: AlertMessage = .none()
-        var isLoading = false
         
         init(
             targetType: TargetType,
@@ -25,20 +33,53 @@ extension FlagButton {
             targetType == .comment ? "comment" : "post"
         }
         
-        var confirmationTitle: String {
-            targetType == .comment
-                ? "Flag this comment for violating the Terms of Use?"
-                : "Flag this post for violating the Terms of Use?"
+        var sheetTitle: String {
+            "Flag this \(targetNoun)"
         }
         
-        func flag() async {
-            guard !isLoading else { return }
-            isLoading = true
-            defer { isLoading = false }
+        var isDetailWithinLimit: Bool {
+            TextCharacterCounter.numberOfCharacters(detail) <= detailCharacterLimit
+        }
+        
+        var canSubmit: Bool {
+            selectedReasonKey != nil && !isSubmitting && isDetailWithinLimit
+        }
+        
+        func prepareForPresentation() {
+            selectedReasonKey = nil
+            detail = ""
+            didReport = false
+            alertMessage = .none()
+        }
+        
+        func loadReasons() async {
+            guard reasons.isEmpty, !isLoadingReasons else { return }
+            isLoadingReasons = true
+            didFailToLoadReasons = false
+            defer { isLoadingReasons = false }
             
             do {
-                try await api.flag(targetType: targetType, targetId: targetId)
-                alertMessage = .presentedMessage("Thank you. This \(targetNoun) has been flagged.")
+                reasons = try await api.reportReasons()
+            } catch {
+                didFailToLoadReasons = true
+            }
+        }
+        
+        func submit() async {
+            guard let selectedReasonKey, !isSubmitting else { return }
+            isSubmitting = true
+            defer { isSubmitting = false }
+            
+            let trimmedDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines)
+            
+            do {
+                try await api.report(
+                    targetType: targetType,
+                    targetId: targetId,
+                    reason: selectedReasonKey,
+                    detail: trimmedDetail.isEmpty ? nil : trimmedDetail,
+                )
+                didReport = true
             } catch {
                 alertMessage = .presentedError(error)
             }

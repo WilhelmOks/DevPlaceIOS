@@ -199,7 +199,18 @@ final class MockDevPlaceApi: DevPlaceApi {
         try await refreshTokenIfNeeded()
     }
     
-    func flag(targetType: TargetType, targetId: String) async throws {
+    func reportReasons() async throws -> [ReportReason] {
+        await mockDelay(0.2)
+        return [
+            .init(key: "hate", label: "Hate speech or discriminatory content"),
+            .init(key: "violence", label: "Realistic violence or threats"),
+            .init(key: "harassment", label: "Harassment or bullying"),
+            .init(key: "spam", label: "Spam or unwanted promotion"),
+            .init(key: "other", label: "Something else"),
+        ]
+    }
+    
+    func report(targetType: TargetType, targetId: String, reason: String, detail: String?) async throws {
         await mockDelay(0.2)
         try await refreshTokenIfNeeded()
     }

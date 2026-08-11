@@ -117,12 +117,16 @@ final class ProdDevPlaceApi: DevPlaceApi {
         try await request.react(targetType: targetType, targetId: targetId, emoji: emoji, token: token)
     }
     
-    func flag(targetType: TargetType, targetId: String) async throws {
-        guard AppState.shared.token != nil else {
+    func reportReasons() async throws -> [ReportReason] {
+        try await request.getReportReasons()
+    }
+    
+    func report(targetType: TargetType, targetId: String, reason: String, detail: String?) async throws {
+        guard let token = AppState.shared.token else {
             throw DevPlaceError.notLoggedIn
         }
         try await refreshTokenIfNeeded()
-        // TODO: Call the SDK's flag/report request here once the backend API and SDK support are ready.
+        try await request.report(targetType: targetType, targetId: targetId, reason: reason, detail: detail, token: token)
     }
     
     func uploadFile(data: Data, filename: String, mimeType: String) async throws -> UploadResponse {

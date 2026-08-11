@@ -31,28 +31,148 @@ struct FlagButton: View {
 private struct FlagButtonContent: View {
     @State var viewModel: FlagButton.ViewModel
     
-    @State private var isConfirming = false
+    @State private var isReporting = false
+    @State private var showThankYou = false
     
     var body: some View {
         Button {
-            isConfirming = true
+            viewModel.prepareForPresentation()
+            isReporting = true
         } label: {
             Label("Flag \(viewModel.targetNoun)", systemImage: "flag")
                 .labelStyle(.iconOnly)
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.FG_1)
-        .confirmationDialog(
-            viewModel.confirmationTitle,
-            isPresented: $isConfirming,
-            titleVisibility: .visible,
-        ) {
-            Button("Flag") {
-                Task { await viewModel.flag() }
-            }
-            Button("Cancel", role: .cancel) {}
+        .sheet(isPresented: $isReporting) {
+            FlagReportSheet(viewModel: viewModel)
         }
-        .alert($viewModel.alertMessage)
+        .onChange(of: viewModel.didReport) { _, didReport in
+            if didReport {
+                showThankYou = true
+            }
+        }
+        .alert(
+            "Thank you",
+            isPresented: $showThankYou,
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("This \(viewModel.targetNoun) has been flagged for review.")
+        }
+    }
+}
+
+private struct FlagReportSheet: View {
+    @Bindable var viewModel: FlagButton.ViewModel
+    
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        NavigationStack {
+            content()
+                .navigationTitle(viewModel.sheetTitle)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") {
+                            dismiss()
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        if viewModel.isSubmitting {
+                            ProgressView()
+                        } else {
+                            Button("Flag") {
+                                Task {
+                                    await viewModel.submit()
+                                    if viewModel.didReport {
+                                        dismiss()
+                                    }
+                                }
+                            }
+                            .disabled(!viewModel.canSubmit)
+                        }
+                    }
+                }
+                .task {
+                    await viewModel.loadReasons()
+                }
+                .alert($viewModel.alertMessage)
+        }
+    }
+    
+    @ViewBuilder private func content() -> some View {
+        if !viewModel.reasons.isEmpty {
+            Form {
+                reasonsSection()
+                detailSection()
+            }
+        } else if viewModel.didFailToLoadReasons {
+            failedToLoad()
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+    
+    @ViewBuilder private func failedToLoad() -> some View {
+        ContentUnavailableView {
+            Label("Couldn't load reasons", systemImage: "exclamationmark.triangle")
+        } description: {
+            Text("Please check your connection and try again.")
+        } actions: {
+            Button("Retry") {
+                Task {
+                    await viewModel.loadReasons()
+                }
+            }
+        }
+    }
+    
+    @ViewBuilder private func reasonsSection() -> some View {
+        Section("Why are you flagging this \(viewModel.targetNoun)?") {
+            ForEach(viewModel.reasons) { reason in
+                let isSelected = viewModel.selectedReasonKey == reason.key
+                Button {
+                    viewModel.selectedReasonKey = reason.key
+                } label: {
+                    HStack {
+                        Text(reason.label)
+                            .foregroundStyle(Color.FG_1)
+                        Spacer()
+                        if isSelected {
+                            Label("Selected", systemImage: "checkmark")
+                                .labelStyle(.iconOnly)
+                                .foregroundStyle(Color.accentColor)
+                        }
+                    }
+                    .contentShape(.rect)
+                }
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+    
+    @ViewBuilder private func detailSection() -> some View {
+        Section {
+            TextField(
+                "Add any details for the moderators (optional)",
+                text: $viewModel.detail,
+                axis: .vertical,
+            )
+            .lineLimit(3...8)
+        } header: {
+            Text("Details")
+        } footer: {
+            HStack {
+                Spacer()
+                CharacterCounterView(
+                    text: viewModel.detail,
+                    maxCount: viewModel.detailCharacterLimit,
+                )
+            }
+        }
     }
 }
 

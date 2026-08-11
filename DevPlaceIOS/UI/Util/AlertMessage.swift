@@ -39,7 +39,12 @@ extension AlertMessage {
                         if let apiError = error3 as? KreeRequest.Error<DevPlaceSwiftSDK.DevPlaceApiError.CodingData> {
                             switch apiError {
                             case .apiError(status: let status, error: let error4):
-                                localizedMessage = "(\(status)) \(error4.decoded.message)"
+                                let apiError = error4.decoded
+                                if apiError.isSpecific {
+                                    localizedMessage = apiError.message
+                                } else {
+                                    localizedMessage = "(\(status)) \(apiError.message)"
+                                }
                             default:
                                 localizedMessage = apiError.localizedDescription
                             }

@@ -76,13 +76,17 @@ public extension DevPlaceRequest {
         username: String,
         email: String,
         password: String,
-        confirmPassword: String
+        confirmPassword: String,
+        birthDate: Date,
+        acceptTerms: Bool
     ) async throws {
         struct Body: Encodable {
             let username: String
             let email: String
             let password: String
             let confirm_password: String
+            let birth_date: String
+            let accept_terms: String
         }
 
         let config = makeConfig(.post, path: "auth/signup", contentType: .jsonBody)
@@ -90,7 +94,9 @@ public extension DevPlaceRequest {
             username: username,
             email: email,
             password: password,
-            confirm_password: confirmPassword
+            confirm_password: confirmPassword,
+            birth_date: DateFormatter.devPlaceBirthDate.string(from: birthDate),
+            accept_terms: acceptTerms ? "on" : "off"
         )
         try await request.requestJson(config: config, json: body, apiError: ApiError.self)
     }

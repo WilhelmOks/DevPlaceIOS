@@ -1,5 +1,4 @@
 import SwiftUI
-import MarkdownUI
 
 struct SignUpView: View {
     @Environment(\.api) var api
@@ -14,7 +13,6 @@ private struct SignUpViewContent: View {
     
     @State var viewModel: SignUpView.ViewModel
     
-    @State private var isShowingTermsOfUse = false
     @State private var isShowingSuccess = false
     
     @FocusState private var focusedField: Field?
@@ -47,9 +45,6 @@ private struct SignUpViewContent: View {
             } message: {
                 Text("Your account has been created. You can now sign in.")
             }
-            .sheet(isPresented: $isShowingTermsOfUse) {
-                TermsOfUseSheet()
-            }
             .onReceive(viewModel.succeeded) {
                 isShowingSuccess = true
             }
@@ -60,7 +55,9 @@ private struct SignUpViewContent: View {
             VStack(spacing: 26) {
                 textFields()
                 
-                termsOfUse()
+                dateOfBirth()
+                
+                termsOfService()
                 
                 signUpButton()
             }
@@ -153,17 +150,34 @@ private struct SignUpViewContent: View {
         }
     }
     
-    @ViewBuilder private func termsOfUse() -> some View {
+    @ViewBuilder private func dateOfBirth() -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            DatePicker(
+                "Date of birth",
+                selection: $viewModel.birthDate,
+                in: ...Date.now,
+                displayedComponents: .date,
+            )
+            .disabled(viewModel.isLoading)
+            
+            Text("Your date of birth is only used to confirm your age. It is not stored - only your age range is kept.")
+                .font(.footnote)
+                .foregroundStyle(.FG_2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    
+    @ViewBuilder private func termsOfService() -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button {
-                isShowingTermsOfUse = true
-            } label: {
-                Text("Read the Terms of Use")
+            Link(
+                destination: URL(string: "https://devplace.net/docs/terms.html")!
+            ) {
+                Text("Read the Terms of Service")
             }
             .foregroundStyle(Color.accentColor)
             
             Toggle(isOn: $viewModel.tosAccepted) {
-                Text("I accept the Terms of Use")
+                Text("I accept the Terms of Service")
                     .foregroundStyle(.FG_2)
             }
             .tint(Color.accentColor)
@@ -194,42 +208,6 @@ private struct SignUpViewContent: View {
         focusedField = nil
         viewModel.signUp()
     }
-}
-
-private struct TermsOfUseSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                Markdown(Self.placeholderText)
-                    .markdownTheme(.devPlace)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background {
-                Color.BG_2.ignoresSafeArea()
-            }
-            .foregroundStyle(.FG_1)
-            .navigationBarTitle("Terms of Use")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                }
-            }
-        }
-    }
-    
-    // TODO: Replace this placeholder with the real Terms of Use text.
-    private static let placeholderText = """
-    # Terms of Use
-    
-    _This is placeholder text. The real Terms of Use will be provided later._
-    
-    By creating an account you agree to the terms that will appear here.
-    """
 }
 
 #Preview("mock") {

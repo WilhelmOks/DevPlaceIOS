@@ -25,7 +25,7 @@ final class MockDevPlaceApi: DevPlaceApi {
         AppState.shared.currentUser = Profile.mock.user
     }
     
-    func signUp(username: String, email: String, password: String, confirmPassword: String) async throws {
+    func signUp(username: String, email: String, password: String, confirmPassword: String, birthDate: Date, acceptTerms: Bool) async throws {
         await mockDelay()
     }
     

@@ -3,7 +3,7 @@ import DevPlaceSwiftSDK
 
 protocol DevPlaceApi {
     func logIn(email: String, password: String) async throws
-    func signUp(username: String, email: String, password: String, confirmPassword: String) async throws
+    func signUp(username: String, email: String, password: String, confirmPassword: String, birthDate: Date, acceptTerms: Bool) async throws
     func deleteAccount() async throws
     func feed(before: Date?) async throws -> Feed
     func postDetail(slug: String) async throws -> PostDetail

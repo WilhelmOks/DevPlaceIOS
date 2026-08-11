@@ -15,6 +15,7 @@ extension SignUpView {
         var email = ""
         var password = ""
         var confirmPassword = ""
+        var birthDate = Date.now
         var tosAccepted = false
         
         var alertMessage: AlertMessage = .none()
@@ -53,6 +54,8 @@ extension SignUpView {
                         email: email,
                         password: password,
                         confirmPassword: confirmPassword,
+                        birthDate: birthDate,
+                        acceptTerms: tosAccepted,
                     )
                     
                     succeeded.send()
@@ -88,7 +91,7 @@ extension SignUpView {
             }
             
             if !tosAccepted {
-                return "Please accept the Terms of Use to continue."
+                return "Please accept the Terms of Service to continue."
             }
             
             return nil

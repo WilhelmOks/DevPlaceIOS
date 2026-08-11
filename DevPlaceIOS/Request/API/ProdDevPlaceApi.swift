@@ -23,8 +23,8 @@ final class ProdDevPlaceApi: DevPlaceApi {
         AppState.shared.currentUser = try? await request.getProfile(username: nil, token: token).user
     }
     
-    func signUp(username: String, email: String, password: String, confirmPassword: String) async throws {
-        try await request.signUp(username: username, email: email, password: password, confirmPassword: confirmPassword)
+    func signUp(username: String, email: String, password: String, confirmPassword: String, birthDate: Date, acceptTerms: Bool) async throws {
+        try await request.signUp(username: username, email: email, password: password, confirmPassword: confirmPassword, birthDate: birthDate, acceptTerms: acceptTerms)
     }
     
     func deleteAccount() async throws {

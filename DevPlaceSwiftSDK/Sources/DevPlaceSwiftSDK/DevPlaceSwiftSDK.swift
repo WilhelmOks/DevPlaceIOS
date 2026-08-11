@@ -339,6 +339,16 @@ public extension DevPlaceRequest {
         return response.decoded
     }
 
+    func deleteAccount(username: String, password: String, token: AuthToken) async throws {
+        struct Body: Encodable {
+            let password: String
+        }
+
+        let config = makeConfig(.post, path: "profile/\(username)/delete", contentType: .jsonBody, token: token)
+        let body = Body(password: password)
+        try await request.requestJson(config: config, json: body, apiError: ApiError.self)
+    }
+
     // MARK: - Social Graph
 
     func getFollowers(username: String, page: Int? = nil, token: AuthToken?) async throws -> Followers {

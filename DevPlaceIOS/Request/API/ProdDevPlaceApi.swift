@@ -27,12 +27,12 @@ final class ProdDevPlaceApi: DevPlaceApi {
         try await request.signUp(username: username, email: email, password: password, confirmPassword: confirmPassword, birthDate: birthDate, acceptTerms: acceptTerms)
     }
     
-    func deleteAccount() async throws {
-        guard AppState.shared.token != nil else {
+    func deleteAccount(password: String) async throws {
+        guard let token = AppState.shared.token, let username = AppState.shared.currentUser?.username else {
             throw DevPlaceError.notLoggedIn
         }
         try await refreshTokenIfNeeded()
-        // TODO: Call the SDK's delete-account request here once the backend API and SDK support are ready.
+        try await request.deleteAccount(username: username, password: password, token: token)
     }
     
     func feed(before: Date?) async throws -> Feed {

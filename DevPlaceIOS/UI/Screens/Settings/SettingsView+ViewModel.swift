@@ -6,6 +6,9 @@ extension SettingsView {
     @Observable final class ViewModel {
         let api: DevPlaceApi
         
+        var alertMessage: AlertMessage = .none()
+        var accountDeletedConfirmationPresented = false
+        
         init(api: DevPlaceApi) {
             self.api = api
         }
@@ -18,12 +21,13 @@ extension SettingsView {
             try? await AppState.shared.loadFeed(api: api)
         }
         
-        func deleteAccount() async {
+        func deleteAccount(password: String) async {
             do {
-                try await api.deleteAccount()
+                try await api.deleteAccount(password: password)
                 await logOut()
+                accountDeletedConfirmationPresented = true
             } catch {
-                dlog("Failed to delete account: \(error)")
+                alertMessage = .presentedError(error)
             }
         }
     }

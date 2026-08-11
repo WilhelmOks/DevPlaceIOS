@@ -16,6 +16,7 @@ private struct SettingsViewContent: View {
     @State private var logOutConfirmationPresented = false
     @State private var deleteAccountConfirmationPresented = false
     @State private var deleteAccountFinalConfirmationPresented = false
+    @State private var deleteAccountPassword = ""
     
     enum FullscreenNavigationItem: Identifiable {
         case signIn
@@ -167,18 +168,36 @@ private struct SettingsViewContent: View {
                         "Your account will be deleted. This cannot be undone! Do you want to proceed?",
                         isPresented: $deleteAccountFinalConfirmationPresented
                     ) {
-                        Button(role: .cancel, action: {})
+                        SecureField("Password", text: $deleteAccountPassword)
+                            .textContentType(.password)
+                        
+                        Button(role: .cancel) {
+                            deleteAccountPassword = ""
+                        }
                         Button("Delete account", role: .destructive) {
+                            let password = deleteAccountPassword
+                            deleteAccountPassword = ""
                             Task {
-                                await viewModel.deleteAccount()
+                                await viewModel.deleteAccount(password: password)
                             }
                         }
+                    } message: {
+                        Text("Enter your password to confirm.")
                     }
+                    .alert($viewModel.alertMessage)
                 }
             }
             .listRowBackground(Color.BG_1)
         }
         .scrollContentBackground(.hidden)
+        .alert(
+            "Account deleted",
+            isPresented: $viewModel.accountDeletedConfirmationPresented
+        ) {
+            Button("OK", action: {})
+        } message: {
+            Text("Your account has been permanently deleted.")
+        }
     }
 }
 

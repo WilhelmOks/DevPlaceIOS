@@ -29,7 +29,7 @@ final class MockDevPlaceApi: DevPlaceApi {
         await mockDelay()
     }
     
-    func deleteAccount() async throws {
+    func deleteAccount(password: String) async throws {
         await mockDelay(0.2)
         try await refreshTokenIfNeeded()
     }

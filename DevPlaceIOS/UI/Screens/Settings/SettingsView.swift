@@ -110,9 +110,9 @@ private struct SettingsViewContent: View {
             .listRowBackground(Color.BG_1)
             
             Section(header: Text("Violating Content")) {
-                Toggle(isOn: $appSettings.showFlagButtons) {
+                Toggle(isOn: $appSettings.showReportButtons) {
                     Label {
-                        Text("Show flag buttons")
+                        Text("Show report buttons")
                     } icon: {
                         Image(systemName: "flag")
                     }

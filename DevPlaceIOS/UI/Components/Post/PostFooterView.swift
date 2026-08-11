@@ -28,7 +28,7 @@ struct PostFooterView: View {
                     replyButton(onReply: onReply)
                 }
                 
-                FlagButton(targetType: .post, targetId: targetId, authorId: authorId)
+                ReportButton(targetType: .post, targetId: targetId, authorId: authorId)
                 
                 if let onEdit {
                     editButton(onEdit: onEdit)

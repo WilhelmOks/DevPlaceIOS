@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import DevPlaceSwiftSDK
 
-extension FlagButton {
+extension ReportButton {
     @Observable final class ViewModel {
         let targetType: TargetType
         let targetId: String
@@ -34,7 +34,7 @@ extension FlagButton {
         }
         
         var sheetTitle: String {
-            "Flag this \(targetNoun)"
+            "Report this \(targetNoun)"
         }
         
         var isDetailWithinLimit: Bool {

@@ -1,7 +1,7 @@
 import SwiftUI
 import DevPlaceSwiftSDK
 
-struct FlagButton: View {
+struct ReportButton: View {
     let targetType: TargetType
     let targetId: String
     let authorId: String
@@ -10,14 +10,14 @@ struct FlagButton: View {
     let appSettings = AppSettingsStore.shared
     
     private var isVisible: Bool {
-        appSettings.showFlagButtons
+        appSettings.showReportButtons
             && AppState.shared.isLoggedIn
             && !AppState.shared.isCurrentUser(id: authorId)
     }
     
     var body: some View {
         if isVisible {
-            FlagButtonContent(
+            ReportButtonContent(
                 viewModel: .init(
                     targetType: targetType,
                     targetId: targetId,
@@ -28,8 +28,8 @@ struct FlagButton: View {
     }
 }
 
-private struct FlagButtonContent: View {
-    @State var viewModel: FlagButton.ViewModel
+private struct ReportButtonContent: View {
+    @State var viewModel: ReportButton.ViewModel
     
     @State private var isReporting = false
     @State private var showThankYou = false
@@ -39,13 +39,13 @@ private struct FlagButtonContent: View {
             viewModel.prepareForPresentation()
             isReporting = true
         } label: {
-            Label("Flag \(viewModel.targetNoun)", systemImage: "flag")
+            Label("Report \(viewModel.targetNoun)", systemImage: "flag")
                 .labelStyle(.iconOnly)
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.FG_1)
         .sheet(isPresented: $isReporting) {
-            FlagReportSheet(viewModel: viewModel)
+            ReportSheet(viewModel: viewModel)
         }
         .onChange(of: viewModel.didReport) { _, didReport in
             if didReport {
@@ -58,13 +58,13 @@ private struct FlagButtonContent: View {
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("This \(viewModel.targetNoun) has been flagged for review.")
+            Text("This \(viewModel.targetNoun) has been reported for review.")
         }
     }
 }
 
-private struct FlagReportSheet: View {
-    @Bindable var viewModel: FlagButton.ViewModel
+private struct ReportSheet: View {
+    @Bindable var viewModel: ReportButton.ViewModel
     
     @Environment(\.dismiss) private var dismiss
     
@@ -83,7 +83,7 @@ private struct FlagReportSheet: View {
                         if viewModel.isSubmitting {
                             ProgressView()
                         } else {
-                            Button("Flag") {
+                            Button("Report") {
                                 Task {
                                     await viewModel.submit()
                                     if viewModel.didReport {
@@ -131,7 +131,7 @@ private struct FlagReportSheet: View {
     }
     
     @ViewBuilder private func reasonsSection() -> some View {
-        Section("Why are you flagging this \(viewModel.targetNoun)?") {
+        Section("Why are you reporting this \(viewModel.targetNoun)?") {
             ForEach(viewModel.reasons) { reason in
                 let isSelected = viewModel.selectedReasonKey == reason.key
                 Button {
@@ -177,6 +177,6 @@ private struct FlagReportSheet: View {
 }
 
 #Preview {
-    FlagButton(targetType: .post, targetId: "1", authorId: "other-user")
+    ReportButton(targetType: .post, targetId: "1", authorId: "other-user")
         .environment(\.api, .mock)
 }

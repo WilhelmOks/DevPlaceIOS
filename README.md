@@ -4,6 +4,16 @@
 
 A native iOS app for DevPlace (https://devplace.net) made with SwiftUI.
 
+<img width="115" height="249" alt="screen1" src="https://github.com/user-attachments/assets/545a93f5-40e6-4899-a956-a6c6aa110ed1" />
+
+<img width="115" height="249" alt="screen2" src="https://github.com/user-attachments/assets/349f2df7-564c-43d4-9d9e-632bf3009c17" />
+
+<img width="115" height="249" alt="screen3" src="https://github.com/user-attachments/assets/3a94a907-e929-42ca-b397-f3488b4b2f35" />
+
+<img width="115" height="249" alt="screen4" src="https://github.com/user-attachments/assets/651ef0cd-ac89-4882-bd64-f784aa8407e5" />
+
+<img width="115" height="249" alt="screen5" src="https://github.com/user-attachments/assets/3903c770-4de9-460c-906e-784e9a3067c5" />
+
 ## DevPlace Swift SDK
 
 A multiplatform Swift SDK for the DevPlace API.

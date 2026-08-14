@@ -15,7 +15,8 @@ This will later be a separate project in a separte repository. But for now it li
 The main features are done:
 
 * sign in, sign out
-* forgot password and sign up via redirect to browser
+* create new account, delete account
+* forgot password via redirect to browser
 * listing posts in the feed and loading more
 * viewing user profiles and own profile
 * showing individual posts in fullscreen

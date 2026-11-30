@@ -2,6 +2,21 @@ import Foundation
 import Observation
 import DevPlaceSwiftSDK
 
+struct NotificationSection: Identifiable {
+    let label: String
+    let items: [NotificationItem]
+
+    var id: String { label }
+}
+
+struct NotificationItem: Identifiable {
+    let id: String
+    let notification: DevPlaceSwiftSDK.Notification
+    let count: Int
+    let unread: Bool
+    let actors: [User]
+}
+
 extension NotificationsView {
     @Observable final class ViewModel {
         let api: DevPlaceApi
@@ -16,6 +31,36 @@ extension NotificationsView {
 
         var groups: [NotificationGroup] {
             notifications?.groups ?? []
+        }
+
+        var sections: [NotificationSection] {
+            groups
+                .map { group in
+                    NotificationSection(label: group.label, items: items(for: group))
+                }
+                .filter { !$0.items.isEmpty }
+        }
+
+        private func items(for group: NotificationGroup) -> [NotificationItem] {
+            let eventItems = group.eventEntries.map { event in
+                NotificationItem(
+                    id: event.id,
+                    notification: event.latest,
+                    count: event.count,
+                    unread: event.unread,
+                    actors: event.actors,
+                )
+            }
+            let entryItems = group.entries.map { entry in
+                NotificationItem(
+                    id: entry.id,
+                    notification: entry,
+                    count: 1,
+                    unread: !entry.data.read,
+                    actors: entry.actor.map { [$0] } ?? [],
+                )
+            }
+            return eventItems + entryItems
         }
 
         func load() async {
@@ -155,7 +200,9 @@ extension NotificationsView {
         }
 
         func markAllRead() async {
-            let allUids = Set(groups.flatMap { $0.entries }.map { $0.data.id })
+            let entryUids = groups.flatMap { $0.entries }.map { $0.data.id }
+            let eventUids = groups.flatMap { $0.eventEntries }.map { $0.latest.data.id }
+            let allUids = Set(entryUids + eventUids)
             notifications = applyingRead(uids: allUids)
             do {
                 try await api.markAllNotificationsRead()
@@ -173,16 +220,18 @@ extension NotificationsView {
                     groups[index] = NotificationGroup(
                         label: group.label,
                         entries: groups[index].entries + group.entries,
+                        eventEntries: groups[index].eventEntries + group.eventEntries,
                     )
                 } else {
                     groups.append(group)
                 }
             }
-            return deduplicated(Notifications(groups: groups, nextCursor: older.nextCursor))
+            return deduplicated(Notifications(groups: groups, grouping: existing.grouping, nextCursor: older.nextCursor))
         }
 
         private func deduplicated(_ notifications: Notifications) -> Notifications {
             var seenIds: Set<String> = []
+            var seenKeys: Set<String> = []
             var duplicateIds: [String] = []
             let groups = notifications.groups.map { group in
                 let uniqueEntries = group.entries.filter { entry in
@@ -193,13 +242,21 @@ extension NotificationsView {
                     }
                     return true
                 }
-                return NotificationGroup(label: group.label, entries: uniqueEntries)
+                let uniqueEventEntries = group.eventEntries.filter { event in
+                    seenKeys.insert(event.key).inserted
+                }
+                return NotificationGroup(
+                    label: group.label,
+                    entries: uniqueEntries,
+                    eventEntries: uniqueEventEntries,
+                )
             }
             if !duplicateIds.isEmpty {
                 dlog("Dropped duplicate notification IDs while loading more (backend pagination bug — report to backend team): \(duplicateIds.joined(separator: ", "))")
             }
             return Notifications(
-                groups: groups.filter { !$0.entries.isEmpty },
+                groups: groups.filter { !($0.entries.isEmpty && $0.eventEntries.isEmpty) },
+                grouping: notifications.grouping,
                 nextCursor: notifications.nextCursor,
             )
         }
@@ -209,26 +266,40 @@ extension NotificationsView {
             let groups = notifications.groups.map { group in
                 NotificationGroup(
                     label: group.label,
-                    entries: group.entries.map { entry in
-                        guard uids.contains(entry.data.id), !entry.data.read else {
-                            return entry
+                    entries: group.entries.map { markingRead($0, uids: uids) },
+                    eventEntries: group.eventEntries.map { event in
+                        guard uids.contains(event.latest.data.id), event.unread else {
+                            return event
                         }
-                        return DevPlaceSwiftSDK.Notification(
-                            data: .init(
-                                id: entry.data.id,
-                                type: entry.data.type,
-                                message: entry.data.message,
-                                read: true,
-                                relatedId: entry.data.relatedId,
-                                targetUrl: entry.data.targetUrl,
-                                createdAt: entry.data.createdAt,
-                            ),
-                            actor: entry.actor,
+                        return NotificationEventEntry(
+                            key: event.key,
+                            count: event.count,
+                            unread: false,
+                            actors: event.actors,
+                            latest: markingRead(event.latest, uids: uids),
                         )
                     },
                 )
             }
-            return Notifications(groups: groups, nextCursor: notifications.nextCursor)
+            return Notifications(groups: groups, grouping: notifications.grouping, nextCursor: notifications.nextCursor)
+        }
+
+        private func markingRead(_ notification: DevPlaceSwiftSDK.Notification, uids: Set<String>) -> DevPlaceSwiftSDK.Notification {
+            guard uids.contains(notification.data.id), !notification.data.read else {
+                return notification
+            }
+            return DevPlaceSwiftSDK.Notification(
+                data: .init(
+                    id: notification.data.id,
+                    type: notification.data.type,
+                    message: notification.data.message,
+                    read: true,
+                    relatedId: notification.data.relatedId,
+                    targetUrl: notification.data.targetUrl,
+                    createdAt: notification.data.createdAt,
+                ),
+                actor: notification.actor,
+            )
         }
     }
 }

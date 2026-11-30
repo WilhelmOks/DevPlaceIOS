@@ -79,14 +79,14 @@ private struct NotificationsViewContent: View {
 
     @ViewBuilder private func content() -> some View {
         ScrollView {
-            if viewModel.groups.isEmpty {
+            if viewModel.sections.isEmpty {
                 emptyState()
                     .frame(maxWidth: .infinity)
                     .padding(.top, 80)
             } else {
                 LazyVStack(alignment: .leading, spacing: 20) {
-                    ForEach(viewModel.groups, id: \.label) { group in
-                        groupSection(group)
+                    ForEach(viewModel.sections) { section in
+                        sectionView(section)
                     }
                     if viewModel.notifications?.nextCursor != nil {
                         ProgressView()
@@ -127,20 +127,20 @@ private struct NotificationsViewContent: View {
         }
     }
 
-    @ViewBuilder private func groupSection(_ group: NotificationGroup) -> some View {
+    @ViewBuilder private func sectionView(_ section: NotificationSection) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(group.label)
+            Text(section.label)
                 .font(.headline)
                 .foregroundStyle(Color.FG_2)
 
             BoxView(backgroundColor: .BG_1, paddingSize: .none) {
                 VStack(spacing: 0) {
-                    ForEach(group.entries) { notification in
+                    ForEach(section.items) { item in
                         NotificationRow(
-                            notification: notification,
+                            item: item,
                             onSelect: {
                                 Task {
-                                    switch await viewModel.open(notification: notification) {
+                                    switch await viewModel.open(notification: item.notification) {
                                     case .post(let destination):
                                         onOpenPost(destination)
                                     case .conversation(let otherUser):
@@ -155,7 +155,7 @@ private struct NotificationsViewContent: View {
                                 }
                             },
                         )
-                        if notification.id != group.entries.last?.id {
+                        if item.id != section.items.last?.id {
                             Divider()
                         }
                     }
@@ -167,35 +167,46 @@ private struct NotificationsViewContent: View {
 }
 
 private struct NotificationRow: View {
-    let notification: DevPlaceSwiftSDK.Notification
+    let item: NotificationItem
     let onSelect: () -> Void
+
+    @ScaledMetric private var unreadDotSize = 8
 
     var body: some View {
         Button(action: onSelect) {
             HStack(alignment: .top, spacing: 10) {
-                if let user = notification.actor {
+                if let user = item.notification.actor ?? item.actors.first {
                     UserImage(user: user)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(notification.data.message)
+                    Text(item.notification.data.message)
                         .font(.subheadline)
                         .foregroundStyle(Color.FG_1)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    RelativeTimeLabel(date: notification.data.createdAt)
+                    RelativeTimeLabel(date: item.notification.data.createdAt)
                 }
 
-                if !notification.data.read {
+                if item.count > 1 {
+                    Text("\(item.count)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.FG_2)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.FG_2.opacity(0.15)))
+                }
+
+                if item.unread {
                     Circle()
                         .fill(Color.accentColor)
-                        .frame(width: 8, height: 8)
+                        .frame(width: unreadDotSize, height: unreadDotSize)
                         .padding(.top, 6)
                 }
             }
             .padding(12)
-            .background(notification.data.read ? Color.clear : Color.accentColor.opacity(0.08))
+            .background(item.unread ? Color.accentColor.opacity(0.08) : Color.clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

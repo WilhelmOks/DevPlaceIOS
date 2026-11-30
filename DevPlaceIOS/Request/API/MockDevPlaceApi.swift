@@ -148,8 +148,9 @@ final class MockDevPlaceApi: DevPlaceApi {
     func openNotification(uid: String) async throws -> NotificationOpen {
         await mockDelay(0.2)
         try await refreshTokenIfNeeded()
-        let targetUrl = Notifications.mock.groups
-            .flatMap(\.entries)
+        let notifications = Notifications.mock.groups
+            .flatMap { $0.entries + $0.eventEntries.map(\.latest) }
+        let targetUrl = notifications
             .first { $0.data.id == uid }?
             .data.targetUrl
         return NotificationOpen(

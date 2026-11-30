@@ -7,9 +7,10 @@ extension FeedView {
         let api: DevPlaceApi
         
         var alertMessage: AlertMessage = .none()
-        
+
         var isLoadingMore = false
-        
+        var isRefreshing = false
+
         init(api: DevPlaceApi) {
             self.api = api
         }
@@ -23,12 +24,10 @@ extension FeedView {
         }
         
         func refresh() async {
+            isRefreshing = true
+            defer { isRefreshing = false }
             do {
-                let newFeed = try await api.feed()
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(300))
-                    AppState.shared.feed = newFeed
-                }
+                AppState.shared.feed = try await api.feed()
             } catch {
                 alertMessage = .presentedError(error)
             }

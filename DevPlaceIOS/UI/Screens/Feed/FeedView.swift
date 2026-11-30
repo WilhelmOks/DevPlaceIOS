@@ -55,6 +55,13 @@ private struct FeedViewContent: View {
             .navigationTitle(Text("Posts"))
             .navigationBarTitleDisplayMode(.inline)
             .alert($viewModel.alertMessage)
+            .toolbar {
+                if viewModel.isRefreshing {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ProgressView()
+                    }
+                }
+            }
             .refreshable {
                 await viewModel.refresh()
             }

@@ -14,6 +14,8 @@ final class AppState {
     var isLoggedIn: Bool { token != nil }
     
     var currentUser: User?
+
+    var isCurrentUserAdmin = false
     
     var feed: Feed?
 
@@ -84,6 +86,7 @@ final class AppState {
         token = nil
         feed = nil
         currentUser = nil
+        isCurrentUserAdmin = false
         unreadNotificationCount = 0
         unreadMessageCount = 0
         pendingConversationUid = nil

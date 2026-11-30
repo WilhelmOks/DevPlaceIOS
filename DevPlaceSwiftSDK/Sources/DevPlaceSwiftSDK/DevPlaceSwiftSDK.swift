@@ -512,6 +512,11 @@ public extension DevPlaceRequest {
         try await request.requestJson(config: config, json: body, apiError: ApiError.self)
     }
 
+    func deleteMessage(uid: String, token: AuthToken) async throws {
+        let config = makeConfig(.post, path: "messages/\(uid)/delete", token: token)
+        try await request.requestJson(config: config, apiError: ApiError.self)
+    }
+
     func searchMessageRecipients(q: String, token: AuthToken) async throws -> UserSearch {
         let config = makeConfig(.get, path: "messages/search", urlParameters: ["q": q], token: token)
         let response: UserSearch.CodingData = try await request.requestJson(config: config, apiError: ApiError.self)

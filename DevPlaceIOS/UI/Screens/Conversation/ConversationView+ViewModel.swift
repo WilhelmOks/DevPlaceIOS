@@ -37,6 +37,10 @@ extension ConversationView {
             attachments.isEmpty ? 1 : 0
         }
 
+        var canDeleteMessages: Bool {
+            AppState.shared.isCurrentUserAdmin
+        }
+
         var canSend: Bool {
             guard !isSending else { return false }
             let count = TextCharacterCounter.numberOfCharacters(draft)
@@ -101,6 +105,20 @@ extension ConversationView {
                 attachments = attachmentsToSend
                 alertMessage = .presentedError(error)
                 return false
+            }
+        }
+
+        func deleteMessage(_ message: Message) async {
+            guard message.isMine else { return }
+            let messageId = message.data.id
+            messages.removeAll { $0.data.id == messageId }
+            pendingSends[messageId] = nil
+            do {
+                try await api.deleteMessage(uid: messageId)
+            } catch {
+                messages.append(message)
+                messages.sort { $0.data.createdAt < $1.data.createdAt }
+                alertMessage = .presentedError(error)
             }
         }
 

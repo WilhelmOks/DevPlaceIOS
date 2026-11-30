@@ -26,6 +26,8 @@ private struct ConversationViewContent: View {
 
     @State private var scrollViewWidth: CGFloat = 0
 
+    @State private var messagePendingDeletion: Message?
+
     private let horizontalInset: CGFloat = 12
     private let bubbleOppositeEdgeGap: CGFloat = 48
 
@@ -48,6 +50,20 @@ private struct ConversationViewContent: View {
         .navigationTitle(Text(viewModel.otherUser.username))
         .navigationBarTitleDisplayMode(.inline)
         .alert($viewModel.alertMessage)
+        .confirmationDialog(
+            "Delete this message?",
+            isPresented: Binding(
+                get: { messagePendingDeletion != nil },
+                set: { if !$0 { messagePendingDeletion = nil } },
+            ),
+            titleVisibility: .visible,
+            presenting: messagePendingDeletion,
+        ) { message in
+            Button("Delete", role: .destructive) {
+                Task { await viewModel.deleteMessage(message) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 reloadToolbarItem()
@@ -80,8 +96,12 @@ private struct ConversationViewContent: View {
         ScrollView {
             VStack(spacing: 12) {
                 ForEach(viewModel.messages) { message in
-                    MessageBubbleView(message: message, maxBubbleWidth: bubbleMaxWidth)
-                        .id(message.id)
+                    MessageBubbleView(
+                        message: message,
+                        maxBubbleWidth: bubbleMaxWidth,
+                        onDelete: viewModel.canDeleteMessages ? { messagePendingDeletion = message } : nil,
+                    )
+                    .id(message.id)
                 }
             }
             .frame(maxWidth: .infinity)

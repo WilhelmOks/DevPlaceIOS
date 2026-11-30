@@ -23,6 +23,7 @@ final class MockDevPlaceApi: DevPlaceApi {
         )
         AppState.shared.token = token
         AppState.shared.currentUser = Profile.mock.user
+        AppState.shared.isCurrentUserAdmin = Profile.mock.viewerIsAdmin
     }
     
     func signUp(username: String, email: String, password: String, confirmPassword: String, birthDate: Date, acceptTerms: Bool) async throws {
@@ -119,6 +120,11 @@ final class MockDevPlaceApi: DevPlaceApi {
     }
 
     func sendMessage(receiverId: String, content: String, attachments: [UploadResponse]) async throws {
+        await mockDelay(0.2)
+        try await refreshTokenIfNeeded()
+    }
+
+    func deleteMessage(uid: String) async throws {
         await mockDelay(0.2)
         try await refreshTokenIfNeeded()
     }

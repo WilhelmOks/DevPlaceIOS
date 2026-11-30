@@ -5,6 +5,7 @@ import DevPlaceSwiftSDK
 struct MessageBubbleView: View {
     let message: Message
     let maxBubbleWidth: CGFloat
+    var onDelete: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -14,6 +15,13 @@ struct MessageBubbleView: View {
     var body: some View {
         bubble()
             .frame(maxWidth: .infinity, alignment: message.isMine ? .trailing : .leading)
+            .contextMenu {
+                if message.isMine, let onDelete {
+                    Button("Delete", systemImage: "trash", role: .destructive) {
+                        onDelete()
+                    }
+                }
+            }
     }
 
     @ViewBuilder private func bubble() -> some View {

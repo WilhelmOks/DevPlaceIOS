@@ -20,7 +20,9 @@ final class ProdDevPlaceApi: DevPlaceApi {
     func logIn(email: String, password: String) async throws {
         let token = try await request.getAuthToken(email: email, password: password)
         AppState.shared.token = token
-        AppState.shared.currentUser = try? await request.getProfile(username: nil, token: token).user
+        let profile = try? await request.getProfile(username: nil, token: token)
+        AppState.shared.currentUser = profile?.user
+        AppState.shared.isCurrentUserAdmin = profile?.viewerIsAdmin ?? false
     }
     
     func signUp(username: String, email: String, password: String, confirmPassword: String, birthDate: Date, acceptTerms: Bool) async throws {
@@ -215,6 +217,14 @@ final class ProdDevPlaceApi: DevPlaceApi {
         }
         try await refreshTokenIfNeeded()
         try await request.sendMessage(receiverId: receiverId, content: content, attachments: attachments, token: token)
+    }
+
+    func deleteMessage(uid: String) async throws {
+        guard let token = AppState.shared.token else {
+            throw DevPlaceError.notLoggedIn
+        }
+        try await refreshTokenIfNeeded()
+        try await request.deleteMessage(uid: uid, token: token)
     }
 
     func makeMessagesSocket(otherUserId: String) -> any MessagesSocket {

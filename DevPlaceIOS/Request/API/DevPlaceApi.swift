@@ -22,6 +22,7 @@ protocol DevPlaceApi {
     func unmuteUser(username: String) async throws
     func messages(withUid: String?) async throws -> MessagesInbox
     func sendMessage(receiverId: String, content: String, attachments: [UploadResponse]) async throws
+    func deleteMessage(uid: String) async throws
     func makeMessagesSocket(otherUserId: String) -> any MessagesSocket
     func usersForMentioning(matching query: String) async throws -> UserSearch
     func notifications(before: Date?) async throws -> Notifications

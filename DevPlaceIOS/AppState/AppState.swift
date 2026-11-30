@@ -25,8 +25,19 @@ final class AppState {
 
     var pendingConversationUid: String?
 
+    var giphyConfigured: Bool?
+
     func isCurrentUser(id: String) -> Bool {
         currentUser?.id == id
+    }
+
+    func loadGiphyConfiguredIfNeeded(api: DevPlaceApi) async {
+        guard giphyConfigured == nil else { return }
+        do {
+            giphyConfigured = try await api.giphyConfigured()
+        } catch {
+            dlog("Failed to load GIPHY status: \(error)")
+        }
     }
     
     func loadFeed(api: DevPlaceApi) async throws {

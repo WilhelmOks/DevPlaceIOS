@@ -196,12 +196,18 @@ private struct ConversationViewContent: View {
                         if viewModel.attachments.isEmpty {
                             Spacer(minLength: 0)
 
-                            AttachmentUploaderView(
-                                isSmall: true,
-                                attachments: viewModel.attachments,
-                                onAttachmentsChange: { viewModel.attachments = $0 },
-                            )
-                            .id(attachmentsResetToken)
+                            HStack(spacing: 16) {
+                                GifPickerButton { upload in
+                                    viewModel.attachments = viewModel.attachments + [upload]
+                                }
+
+                                AttachmentUploaderView(
+                                    isSmall: true,
+                                    attachments: viewModel.attachments,
+                                    onAttachmentsChange: { viewModel.attachments = $0 },
+                                )
+                                .id(attachmentsResetToken)
+                            }
                         }
                     }
                     .padding(.horizontal, 10)

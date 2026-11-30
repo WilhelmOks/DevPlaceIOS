@@ -53,6 +53,10 @@ struct CommentEditorView: View {
 
                     HStack(spacing: 24) {
                         if let onAttachmentsChange, attachments.isEmpty {
+                            GifPickerButton { upload in
+                                onAttachmentsChange(attachments + [upload])
+                            }
+
                             AttachmentUploaderView(
                                 isSmall: true,
                                 attachments: attachments,

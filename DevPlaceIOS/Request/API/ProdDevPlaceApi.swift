@@ -154,6 +154,38 @@ final class ProdDevPlaceApi: DevPlaceApi {
         try await refreshTokenIfNeeded()
         try await request.deleteAttachment(uid: uid, token: token)
     }
+
+    func giphyConfigured() async throws -> Bool {
+        guard let token = AppState.shared.token else {
+            throw DevPlaceError.notLoggedIn
+        }
+        try await refreshTokenIfNeeded()
+        return try await request.getGiphyStatus(token: token).configured
+    }
+
+    func searchGifs(query: String, limit: Int) async throws -> [GiphyGif] {
+        guard let token = AppState.shared.token else {
+            throw DevPlaceError.notLoggedIn
+        }
+        try await refreshTokenIfNeeded()
+        return try await request.searchGiphy(query: query, limit: limit, token: token)
+    }
+
+    func trendingGifs(limit: Int) async throws -> [GiphyGif] {
+        guard let token = AppState.shared.token else {
+            throw DevPlaceError.notLoggedIn
+        }
+        try await refreshTokenIfNeeded()
+        return try await request.trendingGiphy(limit: limit, token: token)
+    }
+
+    func attachGif(id: String, title: String?) async throws -> UploadResponse {
+        guard let token = AppState.shared.token else {
+            throw DevPlaceError.notLoggedIn
+        }
+        try await refreshTokenIfNeeded()
+        return try await request.attachGiphy(gifId: id, title: title, token: token)
+    }
     
     func followUser(username: String) async throws {
         guard let token = AppState.shared.token else {

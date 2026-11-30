@@ -620,4 +620,39 @@ public extension DevPlaceRequest {
         let config = makeConfig(.delete, path: "uploads/delete/\(uid)", token: token)
         try await request.requestJson(config: config, apiError: ApiError.self)
     }
+
+    // MARK: - Giphy
+
+    func getGiphyStatus(token: AuthToken) async throws -> GiphyStatus {
+        let config = makeConfig(.get, path: "giphy/status", token: token)
+        let response: GiphyStatus.CodingData = try await request.requestJson(config: config, apiError: ApiError.self)
+        return response.decoded
+    }
+
+    func searchGiphy(query: String, limit: Int? = nil, token: AuthToken) async throws -> [GiphyGif] {
+        var parameters: [String: String] = ["q": query]
+        if let limit { parameters["limit"] = "\(limit)" }
+        let config = makeConfig(.get, path: "giphy/search", urlParameters: parameters, token: token)
+        let response: GiphyGif.ListCodingData = try await request.requestJson(config: config, apiError: ApiError.self)
+        return response.results.map(\.decoded)
+    }
+
+    func trendingGiphy(limit: Int? = nil, token: AuthToken) async throws -> [GiphyGif] {
+        var parameters: [String: String] = [:]
+        if let limit { parameters["limit"] = "\(limit)" }
+        let config = makeConfig(.get, path: "giphy/trending", urlParameters: parameters, token: token)
+        let response: GiphyGif.ListCodingData = try await request.requestJson(config: config, apiError: ApiError.self)
+        return response.results.map(\.decoded)
+    }
+
+    func attachGiphy(gifId: String, title: String? = nil, token: AuthToken) async throws -> UploadResponse {
+        struct Body: Encodable {
+            let gif_id: String
+            let title: String?
+        }
+        let config = makeConfig(.post, path: "giphy/attach", contentType: .jsonBody, token: token)
+        let body = Body(gif_id: gifId, title: title)
+        let response: UploadResponse.CodingData = try await request.requestJson(config: config, json: body, apiError: ApiError.self)
+        return response.decoded
+    }
 }

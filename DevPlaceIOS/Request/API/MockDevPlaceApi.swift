@@ -257,4 +257,65 @@ final class MockDevPlaceApi: DevPlaceApi {
         await mockDelay(0.2)
         try await refreshTokenIfNeeded()
     }
+
+    func giphyConfigured() async throws -> Bool {
+        await mockDelay(0.2)
+        try await refreshTokenIfNeeded()
+        return true
+    }
+
+    func searchGifs(query: String, limit: Int) async throws -> [GiphyGif] {
+        await mockDelay(0.3)
+        try await refreshTokenIfNeeded()
+        return Self.mockGifs
+    }
+
+    func trendingGifs(limit: Int) async throws -> [GiphyGif] {
+        await mockDelay(0.3)
+        try await refreshTokenIfNeeded()
+        return Self.mockGifs
+    }
+
+    func attachGif(id: String, title: String?) async throws -> UploadResponse {
+        await mockDelay(0.4)
+        try await refreshTokenIfNeeded()
+        let gif = Self.mockGifs.first { $0.id == id }
+        return UploadResponse(
+            id: UUID().uuidString,
+            filename: title ?? "giphy.gif",
+            url: gif?.originalUrl ?? "https://example.com/giphy.gif",
+            size: 0,
+            isImage: true,
+            isVideo: false,
+            isAudio: false,
+            mimeType: "image/gif",
+        )
+    }
+
+    private static let mockGifs: [GiphyGif] = [
+        GiphyGif(
+            id: "gif-1",
+            title: "Happy",
+            previewUrl: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+            originalUrl: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif",
+        ),
+        GiphyGif(
+            id: "gif-2",
+            title: "Celebrate",
+            previewUrl: "https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif",
+            originalUrl: "https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif",
+        ),
+        GiphyGif(
+            id: "gif-3",
+            title: "Thumbs up",
+            previewUrl: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif",
+            originalUrl: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif",
+        ),
+        GiphyGif(
+            id: "gif-4",
+            title: "Dancing",
+            previewUrl: "https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif",
+            originalUrl: "https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif",
+        ),
+    ]
 }

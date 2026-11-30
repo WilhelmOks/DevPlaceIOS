@@ -40,6 +40,10 @@ protocol DevPlaceApi {
     func uploadFile(data: Data, filename: String, mimeType: String) async throws -> UploadResponse
     func uploadFromUrl(url: String, filename: String?) async throws -> UploadResponse
     func deleteAttachment(uid: String) async throws
+    func giphyConfigured() async throws -> Bool
+    func searchGifs(query: String, limit: Int) async throws -> [GiphyGif]
+    func trendingGifs(limit: Int) async throws -> [GiphyGif]
+    func attachGif(id: String, title: String?) async throws -> UploadResponse
 }
 
 extension DevPlaceApi {

@@ -45,13 +45,18 @@ struct AttachmentViewer: View {
             Button {
                 fullscreen = .image(url)
             } label: {
-                CachedAsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .scaledToFit()
-                } placeholder: {
-                    ProgressView()
+                if isAnimated {
+                    AnimatedImage(url: url, sizing: .fit)
                         .frame(maxWidth: .infinity)
+                } else {
+                    CachedAsyncImage(url: url) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                    } placeholder: {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                    }
                 }
             }
             .buttonStyle(.plain)
@@ -59,6 +64,10 @@ struct AttachmentViewer: View {
         }
     }
     
+    private var isAnimated: Bool {
+        attachment.mimeType == "image/gif"
+    }
+
     private var fullUrl: String {
         if attachment.url.hasPrefix("/") {
             return "https://devplace.net" + attachment.url
